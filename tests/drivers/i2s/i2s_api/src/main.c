@@ -48,6 +48,19 @@ static void before(void *fixture)
 	zassert_equal(ret, TC_PASS);
 }
 
+#ifdef CONFIG_I2S_TEST_DROP_AFTER_EACH
+static void after_streams_idle(void *fixture)
+{
+	ARG_UNUSED(fixture);
+
+	(void)i2s_trigger(dev_i2s_tx, I2S_DIR_TX, I2S_TRIGGER_DROP);
+	(void)i2s_trigger(dev_i2s_rx, I2S_DIR_RX, I2S_TRIGGER_DROP);
+}
+#define AFTER_STREAMS_IDLE after_streams_idle
+#else
+#define AFTER_STREAMS_IDLE NULL
+#endif
+
 static void before_dir_both(void *fixture)
 {
 	ARG_UNUSED(fixture);
@@ -74,8 +87,8 @@ static void before_dir_both(void *fixture)
 	}
 }
 
-ZTEST_SUITE(i2s_loopback, NULL, setup, before, NULL, NULL);
-ZTEST_SUITE(i2s_states, NULL, setup, before, NULL, NULL);
+ZTEST_SUITE(i2s_loopback, NULL, setup, before, AFTER_STREAMS_IDLE, NULL);
+ZTEST_SUITE(i2s_states, NULL, setup, before, AFTER_STREAMS_IDLE, NULL);
 ZTEST_SUITE(i2s_dir_both_states, NULL, setup, before_dir_both, NULL, NULL);
 ZTEST_SUITE(i2s_dir_both_loopback, NULL, setup, before_dir_both, NULL, NULL);
-ZTEST_SUITE(i2s_errors, NULL, setup, before, NULL, NULL);
+ZTEST_SUITE(i2s_errors, NULL, setup, before, AFTER_STREAMS_IDLE, NULL);
